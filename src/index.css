@@ -6,18 +6,18 @@ a:hover,summary:hover{color:var(--blue)}
 :focus-visible{outline:3px solid #b25811;outline-offset:5px}
 .page{width:min(100% - clamp(36px,8vw,128px),1550px);margin:auto}
 header,footer,.intro-line,nav{display:flex;align-items:center;justify-content:space-between}
-header{height:78px;border-bottom:1px solid var(--line)}
+header{height:clamp(54px,7.5svh,78px);border-bottom:1px solid var(--line)}
 nav{gap:clamp(16px,3vw,48px)}
 nav a,.mark{text-decoration:none}
 nav a{font-size:.96rem}
 .mark{font:bold 2.15rem Georgia,serif;letter-spacing:-.12em}
 .mark span,h1 span{color:var(--blue)}
 .skip{position:absolute;left:1em;top:-5em;background:white;padding:10px;z-index:10}.skip:focus{top:1em}
-.intro{padding:clamp(48px,6vw,105px) 0 clamp(32px,3.6vw,64px)}
+.intro{padding:clamp(16px,calc(13svh - 78px),90px) 0 clamp(16px,calc(9svh - 50px),52px)}
 h1,h2,h3,p,figure{margin:0}
 h1,h2{font-family:"Instrument Serif","Times New Roman",serif;font-weight:400;letter-spacing:-.058em}
-h1{font-size:clamp(3rem,11.8vw,12.6rem);line-height:.92}
-.intro-line{margin-top:24px;gap:20px}
+h1{font-size:clamp(3rem,min(11.8vw,calc(30svh - 140px)),12.6rem);line-height:.92}
+.intro-line{margin-top:clamp(12px,1.8svh,24px);gap:20px}
 .intro-line p{font-size:clamp(1rem,1.55vw,1.5rem);letter-spacing:-.025em}
 small,.intro-line span,.window-label,figcaption{font:400 .8rem/1.5 var(--mono)}
 .intro-line span,small,figcaption{color:#53534c}
@@ -134,7 +134,7 @@ small.org-line .org-logo:not(.org-logo-spiralyze) { filter: grayscale(1); }
 .dot-grid i { aspect-ratio:1; border-radius:50%; background:#dfdfd9; }
 .dot-grid .filled { background:currentColor; }
 @media(max-width:740px){
-  .switcher button { padding:10px 12px; }
+  .switcher button { padding:9px 10px; text-wrap:balance; }
   .window { padding:15px 10px 22px; }
 
   .visual { padding:20px 8px; }
@@ -144,4 +144,41 @@ small.org-line .org-logo:not(.org-logo-spiralyze) { filter: grayscale(1); }
   .review-line { font-size:.9rem; }
   .review-line span { display:block; margin:3px 0 0; }
   .accuracy-series > span { display:block; min-height:2.5em; font-size:.9rem; }
+}
+
+/* Use the available screen height for spacing, keeping text at reading size. */
+@media (max-height: 850px) {
+  .window { padding-block: 12px 18px; }
+  .switcher { margin-bottom: 12px; }
+  .visual { padding-block: 14px; }
+  .branches { height: 19px; }
+  .agents > span { padding-block: 6px; }
+  .accuracy-pair { margin-block: 14px; }
+  .accuracy-series { max-width: 155px; }
+  .story .post { padding-block: 12px; }
+  .choices { margin-top: 10px; }
+  .tweet { margin-top: 16px; padding-block: 12px; }
+  .tweet::before { height: 16px; }
+}
+@media (max-width: 500px) {
+  .page { width: calc(100% - 24px); }
+  .intro { padding-block: 22px; }
+  .switcher button { font-size: .875rem; padding-inline: 8px; }
+  .switcher button:last-child { max-width: 145px; line-height: 1.15; }
+  .choices { gap: 6px; }
+  .choices button { padding: 7px 8px; font-size: .875rem; }
+  .tweet { padding-inline: 12px; gap: 8px; grid-template-columns: 32px minmax(0,1fr); }
+  .avatar { width: 32px; height: 32px; }
+  .tweet-stats { gap: 6px 10px; }
+}
+@media (max-width: 500px) and (max-height: 740px) {
+  header { height: 48px; }
+  .intro { padding-block: 12px; }
+  .intro-line { margin-top: 8px; gap: 4px; }
+  .switcher { margin-bottom: 6px; }
+  .switcher button { padding-block: 5px; }
+  .tweet p, .tweet-stats { margin-left: -40px; }
+  .tweet-stats { margin-top: 8px; }
+  .window { padding-block: 9px 14px; }
+  .demo-content .story { padding-top: 28px; }
 }

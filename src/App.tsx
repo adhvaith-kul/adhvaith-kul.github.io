@@ -119,7 +119,7 @@ function StoryWindow() {
 const projects = [
 	{ name: "Tangents", Visual: StoryWindow },
 	{ name: "Forge", Visual: ForgeFlow },
-	{ name: "A/B test", Visual: AccuracyChart },
+	{ name: "A/B test prediction system", Visual: AccuracyChart },
 ];
 
 function Showcase() {
@@ -231,9 +231,7 @@ export default function App() {
 								Spiralyze · Research · 2025
 							</small>
 							<h2>
-								Predicting the
-								<br />
-								A/B test winner
+								A/B test prediction system
 							</h2>
 						</div>
 						<div>
