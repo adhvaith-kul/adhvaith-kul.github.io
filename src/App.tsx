@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { ForgeFlow, AccuracyChart } from "./components/ProjectDemos";
+import { useState } from "react";
 import { OrganizationLogo } from "./components/OrganizationLogo";
 import { ResumeIndex } from "./components/ResumeIndex";
 
@@ -67,16 +68,8 @@ const perspectives = [
 function StoryWindow() {
 	const [selected, setSelected] = useState(0);
 	const perspective = perspectives[selected];
-	const frame = useRef<HTMLDivElement>(null);
-	useEffect(() => {
-		const update = () => frame.current?.style.setProperty("--opening", Math.min(210, window.scrollY * 0.62) + "px");
-		update();
-		window.addEventListener("scroll", update, { passive: true });
-		return () => window.removeEventListener("scroll", update);
-	}, []);
 	return (
-		<div className="window" ref={frame}>
-			<SignalField />
+		<>
 			<span className="window-label">Tangents / {perspective.illustrative ? "Fictional example" : "Recorded simulation"}</span>
 			<div className="story">
 				<div className="post">
@@ -88,35 +81,65 @@ function StoryWindow() {
 								key={item.label}
 								type="button"
 								aria-pressed={selected === index}
-								onClick={() => {
-									setSelected(index);
-									frame.current?.setAttribute("data-expanded", "true");
-								}}
+								onClick={() => setSelected(index)}
 							>
 								{item.label}
 							</button>
 						))}
 					</div>
 				</div>
-				<article className="origin tweet" aria-live="polite">
-					<img className="avatar" src={import.meta.env.BASE_URL + "tangents/" + perspective.image} alt="" />
-					<div>
-						<strong>{perspective.name}</strong>
-						<small className="handle">@{perspective.author}</small>
-						<p>{perspective.text}</p>
-						<div className="tweet-stats">
-							{[
-								[perspective.replies, "replies"],
-								[perspective.reposts, "reposts"],
-								[perspective.likes, "likes"],
-							].map(([value, label]) => (
-								<span key={label}>
-									<b>{Number(value).toLocaleString("en-US")}</b> {label}
-								</span>
-							))}
-						</div>
+				<div className="tweet-stack" aria-live="polite">
+					{perspectives.map((post, index) => (
+						<article className="origin tweet" key={post.author} aria-hidden={selected !== index}>
+							<img className="avatar" src={import.meta.env.BASE_URL + "tangents/" + post.image} alt="" />
+							<div>
+								<strong>{post.name}</strong>
+								<small className="handle">@{post.author}</small>
+								<p>{post.text}</p>
+								<div className="tweet-stats">
+									{[
+										[post.replies, "replies"],
+										[post.reposts, "reposts"],
+										[post.likes, "likes"],
+									].map(([value, label]) => (
+										<span key={label}>
+											<b>{Number(value).toLocaleString("en-US")}</b> {label}
+										</span>
+									))}
+								</div>
+							</div>
+						</article>
+					))}
+				</div>
+			</div>
+		</>
+	);
+}
+
+const projects = [
+	{ name: "Tangents", Visual: StoryWindow },
+	{ name: "Forge", Visual: ForgeFlow },
+	{ name: "A/B test", Visual: AccuracyChart },
+];
+
+function Showcase() {
+	const [active, setActive] = useState(projects[0].name);
+	return (
+		<div className="window">
+			<SignalField />
+			<div className="switcher" role="group" aria-label="Featured project">
+				{projects.map(({ name: project }) => (
+					<button key={project} aria-pressed={active === project} onClick={() => setActive(project)}>
+						{project}
+					</button>
+				))}
+			</div>
+			<div className="demo-content">
+				{projects.map(({ name, Visual }) => (
+					<div className="project-visual" key={name} aria-hidden={active !== name} inert={active !== name}>
+						<Visual />
 					</div>
-				</article>
+				))}
 			</div>
 		</div>
 	);
@@ -149,7 +172,7 @@ export default function App() {
 					</div>
 				</section>
 				<section id="work" aria-label="Selected work">
-					<StoryWindow />
+					<Showcase />
 					<div className="project">
 						<div>
 							<small>Social simulation · HackPrinceton winner · Fall 2026</small>
@@ -174,6 +197,30 @@ export default function App() {
 								<a href="https://github.com/adhvaith-kul/tangents" target="_blank" rel="noopener noreferrer">
 									Source code
 								</a>
+							</details>
+						</div>
+					</div>
+					<div className="project">
+						<div>
+							<small>Multi-agent orchestration</small>
+							<h2>Forge</h2>
+						</div>
+						<div>
+							<h3>Agent orchestration for software development</h3>
+							<p>
+								Describe what you want to build. Work with the Product Lead, Tech Lead, and Designer agents to define the requirements,
+								architecture, and interface. Once you approve the plan, developer agents implement it in parallel. The Reviewer and Critic
+								check their work before you sign off on the merge.
+							</p>
+							<p>Choose a different model for each agent through LLM provider APIs or coding CLIs.</p>
+							<details>
+								<summary>How Forge manages context and tools</summary>
+								<p>
+									Forge saves approved decisions in a shared Blueprint. Each new session starts with a brief you can inspect, including
+									pinned requirements and references to relevant logs. Agents can search those logs for specific lines, edit code in
+									isolated Git worktrees, and run tests using the tools available to their role.
+								</p>
+								<a href="https://github.com/adhvaith-kul/forge" target="_blank" rel="noopener noreferrer">Source code</a>
 							</details>
 						</div>
 					</div>
