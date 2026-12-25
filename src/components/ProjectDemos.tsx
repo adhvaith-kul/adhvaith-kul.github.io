@@ -48,13 +48,16 @@ function AgentCard({ tool, role, task }: {
 	role: string;
 	task: string;
 }) {
+	const [name, ...details] = tool.split(" ");
 	return (
 		<span>
 			<span className="agent-provider">
 				<img src={import.meta.env.BASE_URL + "providers/" + agentIcons[tool] + ".svg"} alt="" />
-				<span>{tool}</span>
+				<span>
+					{name} {details.length > 0 && <span className="model-detail">{details.join(" ")}</span>}
+				</span>
 			</span>
-			{role} Agent
+			<span className="agent-role">{role}</span> Agent
 			<small>{task}</small>
 		</span>
 	);

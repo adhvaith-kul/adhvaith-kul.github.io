@@ -246,10 +246,12 @@ small.org-line .org-logo:not(.org-logo-spiralyze) { filter: grayscale(1); }
 
   .visual { padding:20px 8px; }
   .flow q { font-size:1.28rem; }
-  .agents > span { width:32%; font-size:.875rem; text-wrap: balance; }
+  .agents > span { width:32%; font-size:.875rem; text-wrap: balance; line-height:1.22; }
   .development > span { width: 46%; }
-  .planning .agent-provider { min-height: 2.4em; }
-  .agent-provider span { text-wrap: balance; }
+  .planning .agent-provider { flex-direction: column; gap: 3px; }
+  .planning .agent-provider img { width: 18px; height: 18px; }
+  .planning .agent-role { display: block; }
+  .agents .model-detail { white-space: nowrap; }
   .agents small { font-size:.77rem; overflow-wrap:anywhere; }
   .review-line { font-size:.82rem; }
 
@@ -321,10 +323,17 @@ small.org-line .org-logo:not(.org-logo-spiralyze) { filter: grayscale(1); }
   .demo-content .story { padding-top: 28px; }
 }
 
+@media (max-width: 460px) {
+  .planning .model-detail { display: block; }
+  .planning .agent-provider { font-size: .8rem; }
+  .planning > span { padding-inline: 1px; font-size: clamp(.78rem, 3.5vw, .875rem); }
+}
+
 @media (max-width: 360px) {
   .agents > span { font-size: .8rem; padding-inline: 1px; letter-spacing: -.02em; }
   .agents small { font-size: .735rem; }
-  .agent-provider { font-size: .735rem; gap: 3px; }
+  .agent-provider { font-size: .75rem; gap: 3px; }
+  .planning > span { font-size: .75rem; }
 }
 
 /* Tangents keeps the full tweet footprint while the network spreads. */
