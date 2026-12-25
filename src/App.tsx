@@ -119,7 +119,7 @@ function StoryWindow() {
 const projects = [
 	{ name: "Tangents", Visual: StoryWindow },
 	{ name: "Forge", Visual: ForgeFlow },
-	{ name: "A/B test prediction system", Visual: AccuracyChart },
+	{ name: "A/B test prediction system", shortName: "A/B prediction", Visual: AccuracyChart },
 ];
 
 function Showcase() {
@@ -128,9 +128,14 @@ function Showcase() {
 		<div className="window">
 			<SignalField />
 			<div className="switcher" role="group" aria-label="Featured project">
-				{projects.map(({ name: project }) => (
+				{projects.map(({ name: project, shortName }) => (
 					<button key={project} aria-pressed={active === project} onClick={() => setActive(project)}>
-						{project}
+						{shortName ? (
+							<>
+								<span className="full-name">{project}</span>
+								<span className="short-name">{shortName}</span>
+							</>
+						) : project}
 					</button>
 				))}
 			</div>

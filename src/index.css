@@ -80,6 +80,7 @@ small.org-line .org-logo:not(.org-logo-spiralyze) { filter: grayscale(1); }
 
 .window {height:auto; padding:22px 18px 34px}
 .signal {height:100%}
+.switcher .short-name { display: none; }
 .switcher {display:flex;justify-content:center;gap:4px;margin-bottom:20px}
 .window button {cursor:pointer}
 .switcher button {font:500 .95rem Arial,sans-serif;border:0;color:white;background:#17258a;border-radius:24px;padding:10px 20px}
@@ -165,21 +166,32 @@ small.org-line .org-logo:not(.org-logo-spiralyze) { filter: grayscale(1); }
   .intro { padding-block: 22px; }
   .switcher {
     display: grid;
-    grid-template-columns: 1fr .8fr 1.75fr;
-    gap: 2px;
-    padding: 3px;
-    border-radius: 14px;
-    background: #0e1964;
-    box-shadow: inset 0 0 0 1px #ffffff35;
+    grid-template-columns: 1fr .9fr 1.2fr;
+    box-shadow: inset 0 -1px #ffffff40;
+    margin-bottom: 14px;
   }
+  .switcher .full-name { display: none; }
+  .switcher .short-name { display: inline; }
   .switcher button {
+    position: relative;
     min-height: 44px;
-    padding: 4px;
-    border-radius: 11px;
+    padding: 0 0 5px;
+    border-radius: 0;
     background: transparent;
-    font-size: .875rem;
-    line-height: 1.15;
-    color: #e1e6ff;
+    font-size: clamp(.8125rem, 3.8vw, .95rem);
+    color: #c7cff9;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .switcher button[aria-pressed=true] { background: transparent; color: #faf9f5; }
+  .switcher button[aria-pressed=true]::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    margin-inline: auto;
+    width: 44px;
+    height: 3px;
+    border-radius: 3px;
+    background: currentColor;
   }
   .switcher button:hover { box-shadow: none; }
   .switcher button:focus-visible { outline: 2px solid #ffd07a; outline-offset: -2px; }
