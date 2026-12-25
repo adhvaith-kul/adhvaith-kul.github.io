@@ -35,23 +35,48 @@ function ThemePreview() {
 	);
 }
 
+const agentIcons = {
+	"Claude Opus 4.6": "claude-color",
+	"GPT-6.3 Astra": "openai",
+	"Gemini 3.1 Pro": "gemini-color",
+	"Claude Code": "claudecode-color",
+	Codex: "codex-color",
+};
+
+function AgentCard({ tool, role, task }: {
+	tool: keyof typeof agentIcons;
+	role: string;
+	task: string;
+}) {
+	return (
+		<span>
+			<span className="agent-provider">
+				<img src={import.meta.env.BASE_URL + "providers/" + agentIcons[tool] + ".svg"} alt="" />
+				<span>{tool}</span>
+			</span>
+			{role} Agent
+			<small>{task}</small>
+		</span>
+	);
+}
+
 export function ForgeFlow() {
 	return (
 		<figure className="visual flow" aria-label="How Forge coordinates agents">
-			<figcaption>Your request to the AI agents</figcaption>
+			<figcaption>Example team · Models and tools</figcaption>
 			<q>Add a dark mode toggle.</q>
 			<Branches count={3} />
 			<div className="agents planning">
-				<span>Product Lead Agent<small>Requirements</small></span>
-				<span>Tech Lead Agent<small>Architecture</small></span>
-				<span>Designer Agent<small>Mockup</small></span>
+				<AgentCard tool="Claude Opus 4.6" role="Product Lead" task="Requirements" />
+				<AgentCard tool="GPT-6.3 Astra" role="Tech Lead" task="Architecture" />
+				<AgentCard tool="Gemini 3.1 Pro" role="Designer" task="Mockup" />
 			</div>
 			<Branches count={3} converge />
 			<div className="milestone">You approved the plan</div>
 			<Branches count={2} />
 			<div className="agents development">
-				<span>Developer Agent<small>Theme controls</small></span>
-				<span>Developer Agent<small>Saved preference</small></span>
+				<AgentCard tool="Claude Code" role="Developer" task="Theme controls" />
+				<AgentCard tool="Codex" role="Developer" task="Saved preference" />
 			</div>
 			<Branches count={2} converge />
 			<ThemePreview />
