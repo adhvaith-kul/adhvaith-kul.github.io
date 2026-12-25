@@ -1,5 +1,5 @@
 import { ForgeFlow, AccuracyChart } from "./components/ProjectDemos";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { OrganizationLogo } from "./components/OrganizationLogo";
 import { ResumeIndex } from "./components/ResumeIndex";
 
@@ -65,8 +65,88 @@ const perspectives = [
 	},
 ];
 
-function StoryWindow() {
-	const [selected, setSelected] = useState(0);
+const nodes = perspectives.map((post, index) => ({
+	...post,
+	x: [200, 70, 200, 330][index],
+	y: [52, 111, 131, 111][index],
+}));
+
+function ReactionNetwork() {
+	return (
+		<div className="reaction-network" aria-hidden="true">
+			<svg viewBox="0 0 400 184">
+				<defs>
+					<clipPath id="profile-circle"><circle r="21" /></clipPath>
+				</defs>
+				{[0, 1].map(i => (
+					<circle key={i} className="ripple" cx="200" cy="52" r="24" style={{ animationDelay: i * .38 + "s" }} />
+				))}
+				{nodes.slice(1).map(({ label, x, y }) => (
+					<path key={label} className="reaction-link" d={`M200 52 Q${x} 52 ${x} ${y}`} pathLength="1" />
+				))}
+				{nodes.map(({ label, image, x, y }, i) => {
+					return (
+						<g key={label} transform={`translate(${x} ${y})`}>
+							<g className="reaction-fold" style={{ transformOrigin: `${200 - x}px ${92 - y}px` }}>
+								<g className="reaction-node" style={{ animationDelay: i ? .5 + i * .16 + "s" : "0s" }}>
+									<circle r="24" fill="white" stroke="#adb9ed" />
+									{label === "Public figure" ? (
+										<g clipPath="url(#profile-circle)">
+											<circle r="21" fill="#263fcb" />
+											<circle cy="-6" r="7" fill="white" />
+											<circle cy="18" r="14" fill="white" />
+										</g>
+									) : (
+										<image href={import.meta.env.BASE_URL + "tangents/" + image} x="-21" y="-21" width="42" height="42" clipPath="url(#profile-circle)" />
+									)}
+									<text y={i ? 41 : -32} textAnchor="middle">{i ? label : "Rockstar Games"}</text>
+								</g>
+							</g>
+						</g>
+					);
+				})}
+			</svg>
+		</div>
+	);
+}
+
+function TweetStats({ post, countUp }: { post: typeof perspectives[number]; countUp: boolean }) {
+	const [progress, setProgress] = useState(0);
+	useEffect(() => {
+		if (!countUp) return;
+		if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+			setProgress(1);
+			return;
+		}
+		const delay = 2350;
+		const start = performance.now() + delay;
+		let frame = 0;
+		function tick(now: number) {
+			const t = Math.min(1, Math.max(0, (now - start) / 1150));
+			setProgress(1 - (1 - t) ** 3);
+			if (t < 1) frame = requestAnimationFrame(tick);
+		}
+		const timer = window.setTimeout(() => { frame = requestAnimationFrame(tick); }, delay);
+		return () => { clearTimeout(timer); cancelAnimationFrame(frame); };
+	}, [countUp]);
+
+	return (
+		<div className="tweet-stats">
+			{(["replies", "reposts", "likes"] as const).map(label => (
+				<span key={label}>
+					<b>{countUp ? <span className="rolling-count" aria-hidden="true">{Math.round(post[label] * progress).toLocaleString("en-US")}</span> : null}
+						<span className={countUp ? "final-count" : undefined}>{post[label].toLocaleString("en-US")}</span>
+					</b> {label}
+				</span>
+			))}
+		</div>
+	);
+}
+
+function StoryWindow({ active }: { active: boolean }) {
+	const [choice, setChoice] = useState<number | null>(null);
+	const selected = choice ?? 0;
+	const intro = active && choice === null;
 	const perspective = perspectives[selected];
 	return (
 		<>
@@ -81,32 +161,23 @@ function StoryWindow() {
 								key={item.label}
 								type="button"
 								aria-pressed={selected === index}
-								onClick={() => setSelected(index)}
+								onClick={() => setChoice(index)}
 							>
 								{item.label}
 							</button>
 						))}
 					</div>
 				</div>
-				<div className="tweet-stack" aria-live="polite">
+				<div className="tweet-stack" data-intro={intro} aria-live="polite">
+					{intro && <ReactionNetwork />}
 					{perspectives.map((post, index) => (
-						<article className="origin tweet" key={post.author} aria-hidden={selected !== index}>
+						<article className="origin tweet" key={post.author} data-static={post.label === "Public figure"} aria-hidden={selected !== index}>
 							<img className="avatar" src={import.meta.env.BASE_URL + "tangents/" + post.image} alt="" />
 							<div>
 								<strong>{post.name}</strong>
 								<small className="handle">@{post.author}</small>
 								<p>{post.text}</p>
-								<div className="tweet-stats">
-									{[
-										[post.replies, "replies"],
-										[post.reposts, "reposts"],
-										[post.likes, "likes"],
-									].map(([value, label]) => (
-										<span key={label}>
-											<b>{Number(value).toLocaleString("en-US")}</b> {label}
-										</span>
-									))}
-								</div>
+								<TweetStats post={post} countUp={intro && index === 0} />
 							</div>
 						</article>
 					))}
@@ -142,7 +213,7 @@ function Showcase() {
 			<div className="demo-content">
 				{projects.map(({ name, Visual }) => (
 					<div className="project-visual" key={name} aria-hidden={active !== name} inert={active !== name}>
-						<Visual />
+						<Visual key={Visual === StoryWindow && active === name ? "replay" : name} active={active === name} />
 					</div>
 				))}
 			</div>
