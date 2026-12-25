@@ -33,7 +33,7 @@ const perspectives = [
 	},
 	{
 		label: "Public figure",
-		reaction: "Will we get to Mars first?",
+		reaction: "…the first person to play GTA VI might be on Mars.",
 		author: "elonmusk",
 		name: "Elon Musk",
 		image: "elonmusk.jpg",
@@ -45,7 +45,7 @@ const perspectives = [
 	},
 	{
 		label: "Press",
-		reaction: "GTA VI delay sparks consumer rights debate.",
+		reaction: "Grand Theft Auto 6 delay sparks heated debate…",
 		author: "CNN",
 		name: "CNN",
 		image: "CNN.jpg",
@@ -87,23 +87,13 @@ function ReactionNetwork() {
 				{nodes.slice(1).map(({ label, x, y }) => (
 					<path key={label} className="reaction-link" d={`M200 52 Q${x} 52 ${x} ${y}`} pathLength="1" />
 				))}
-				{nodes.map(({ label, image, x, y }, i) => {
+				{nodes.map(({ label, name, image, x, y }, i) => {
 					return (
-						<g key={label} transform={`translate(${x} ${y})`}>
-							<g className="reaction-fold" style={{ transformOrigin: `${200 - x}px ${92 - y}px` }}>
-								<g className="reaction-node" style={{ animationDelay: i ? .5 + i * .16 + "s" : "0s" }}>
-									<circle r="24" fill="white" stroke="#adb9ed" />
-									{label === "Public figure" ? (
-										<g clipPath="url(#profile-circle)">
-											<circle r="21" fill="#263fcb" />
-											<circle cy="-6" r="7" fill="white" />
-											<circle cy="18" r="14" fill="white" />
-										</g>
-									) : (
-										<image href={import.meta.env.BASE_URL + "tangents/" + image} x="-21" y="-21" width="42" height="42" clipPath="url(#profile-circle)" />
-									)}
-									<text y={i ? 41 : -32} textAnchor="middle">{i ? label : "Rockstar Games"}</text>
-								</g>
+						<g key={label} data-static={label === "Public figure"} transform={`translate(${x} ${y})`}>
+							<g className="reaction-node" style={{ animationDelay: i ? .5 + i * .16 + "s" : "0s" }}>
+								<circle r="24" fill="white" stroke="#adb9ed" />
+								<image href={import.meta.env.BASE_URL + "tangents/" + image} x="-21" y="-21" width="42" height="42" clipPath="url(#profile-circle)" />
+								<text y={i ? 41 : -32} textAnchor="middle">{name}</text>
 							</g>
 						</g>
 					);
@@ -115,21 +105,26 @@ function ReactionNetwork() {
 
 const tweetRevealMs = 4450;
 
-function ReactionFeed() {
+function ReactionIntro() {
+	const [phase, setPhase] = useState<"network" | "feed" | "done">("network");
+	useEffect(() => {
+		const feed = window.setTimeout(() => setPhase("feed"), 1500);
+		const end = window.setTimeout(() => setPhase("done"), tweetRevealMs);
+		return () => { clearTimeout(feed); clearTimeout(end); };
+	}, []);
+
+	if (phase === "network") return <ReactionNetwork />;
+	if (phase === "done") return null;
 	return (
 		<div className="reaction-feed" aria-hidden="true">
-			{perspectives.slice(1).map(({ label, reaction, image }, index) => (
-				<div key={label} className="reaction-preview" style={{ animationDelay: 1.5 + index * .6 + "s" }}>
-					{label === "Public figure" ? (
-						<svg viewBox="0 0 42 42" className="avatar">
-							<circle cx="21" cy="21" r="21" fill="#263fcb" />
-							<circle cx="21" cy="15" r="7" fill="white" />
-							<circle cx="21" cy="39" r="14" fill="white" />
-						</svg>
-					) : (
-						<img className="avatar" src={import.meta.env.BASE_URL + "tangents/" + image} alt="" />
-					)}
-					<div><strong>{label}</strong>{reaction}</div>
+			{perspectives.slice(1).map(({ label, name, author, reaction, image }, index) => (
+				<div key={author} className="reaction-preview" data-static={label === "Public figure"}
+					style={{ animationDelay: index * .6 + "s" }}>
+					<img className="avatar" src={import.meta.env.BASE_URL + "tangents/" + image} alt="" />
+					<div>
+						<div className="reaction-byline"><strong>{name}</strong> @{author}</div>
+						{reaction}
+					</div>
 				</div>
 			))}
 		</div>
@@ -202,7 +197,7 @@ function StoryWindow({ active }: { active: boolean }) {
 							setPreviewing(false);
 						}
 					}}>
-					{intro && <><ReactionNetwork /><ReactionFeed /></>}
+					{intro && previewing && <ReactionIntro />}
 					{perspectives.map((post, index) => (
 						<article className="origin tweet" key={post.author} data-static={post.label === "Public figure"} aria-hidden={selected !== index}>
 							<img className="avatar" src={import.meta.env.BASE_URL + "tangents/" + post.image} alt="" />
