@@ -329,6 +329,7 @@ small.org-line .org-logo:not(.org-logo-spiralyze) { filter: grayscale(1); }
 
 /* Tangents keeps the full tweet footprint while the network spreads. */
 .tweet-stack { position: relative; isolation: isolate; }
+.story-stage { position: relative; }
 .reaction-network, .reaction-feed, .rolling-count { display: none; }
 .tweet-stack .tweet {
   box-shadow: 0 7px 0 -3px #d4ddff, 0 14px 0 -6px #94a7ef, 0 12px 22px #09134d44;
@@ -338,7 +339,9 @@ small.org-line .org-logo:not(.org-logo-spiralyze) { filter: grayscale(1); }
     display: grid;
     place-items: center;
     position: absolute;
-    inset: 16px 0 0;
+    inset: 0;
+    margin-block: auto;
+    height: 75%;
     background: #f7f6f1;
     border-radius: 12px;
     overflow: hidden;
@@ -347,9 +350,11 @@ small.org-line .org-logo:not(.org-logo-spiralyze) { filter: grayscale(1); }
   .reaction-feed {
     display: grid;
     position: absolute;
-    inset: 12px 0 0;
+    inset: 0;
+    margin-block: auto;
+    height: 86%;
     grid-template-rows: repeat(3, 1fr);
-    gap: 5px;
+    gap: 10px;
     pointer-events: none;
   }
   .reaction-preview {
@@ -384,7 +389,14 @@ small.org-line .org-logo:not(.org-logo-spiralyze) { filter: grayscale(1); }
   }
   [data-static=false] .reaction-node { animation: arrive .36s cubic-bezier(.2,.9,.35,1.35) backwards; }
   .tweet[aria-hidden=false][data-static=false] { animation: draw-card .32s ease-out backwards; }
-  .tweet-stack[data-intro=true] .tweet[aria-hidden=false] { animation: draw-card .38s var(--tweet-reveal) backwards; }
+  .story-reader:not([inert]) { animation: reveal-result .32s ease-out backwards; }
+  .story-reader[inert] { visibility: hidden; }
+  .story-reader[inert] .tweet { animation: none; }
+  .reaction-network, .reaction-feed { transition: opacity .22s ease-out, visibility .22s; }
+  .reaction-feed { animation: show-feed .22s ease-in; }
+  .story-stage:not([data-phase=network]) .reaction-network,
+  .story-stage[data-phase=tweets] .reaction-feed { opacity: 0; visibility: hidden; }
+  @keyframes show-feed { from { opacity: 0; } }
   .tweet-stats b { display: inline-grid; font-variant-numeric: tabular-nums; }
   .rolling-count, .final-count { grid-area: 1 / 1; }
   .rolling-count { display: block; }

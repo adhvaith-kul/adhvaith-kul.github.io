@@ -1,5 +1,5 @@
 import { ForgeFlow, AccuracyChart } from "./components/ProjectDemos";
-import { type CSSProperties, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { OrganizationLogo } from "./components/OrganizationLogo";
 import { ResumeIndex } from "./components/ResumeIndex";
 
@@ -105,16 +105,7 @@ function ReactionNetwork() {
 
 const tweetRevealMs = 4450;
 
-function ReactionIntro() {
-	const [phase, setPhase] = useState<"network" | "feed" | "done">("network");
-	useEffect(() => {
-		const feed = window.setTimeout(() => setPhase("feed"), 1500);
-		const end = window.setTimeout(() => setPhase("done"), tweetRevealMs);
-		return () => { clearTimeout(feed); clearTimeout(end); };
-	}, []);
-
-	if (phase === "network") return <ReactionNetwork />;
-	if (phase === "done") return null;
+function ReactionFeed() {
 	return (
 		<div className="reaction-feed" aria-hidden="true">
 			{perspectives.slice(1).map(({ label, name, author, reaction, image }, index) => (
@@ -139,7 +130,7 @@ function TweetStats({ post, countUp }: { post: typeof perspectives[number]; coun
 			setProgress(1);
 			return;
 		}
-		const delay = tweetRevealMs + 250;
+		const delay = 250;
 		const start = performance.now() + delay;
 		let frame = 0;
 		function tick(now: number) {
@@ -166,49 +157,56 @@ function TweetStats({ post, countUp }: { post: typeof perspectives[number]; coun
 
 function StoryWindow({ active }: { active: boolean }) {
 	const [choice, setChoice] = useState<number | null>(null);
-	const [previewing, setPreviewing] = useState(() => window.matchMedia("(prefers-reduced-motion: no-preference)").matches);
+	const [phase, setPhase] = useState<"network" | "feed" | "tweets">(() =>
+		active && window.matchMedia("(prefers-reduced-motion: no-preference)").matches ? "network" : "tweets"
+	);
+	useEffect(() => {
+		if (!active || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+		const feed = window.setTimeout(() => setPhase("feed"), 1500);
+		const end = window.setTimeout(() => setPhase("tweets"), tweetRevealMs);
+		return () => { clearTimeout(feed); clearTimeout(end); };
+	}, [active]);
 	const selected = choice ?? 0;
-	const intro = active && choice === null;
+	const previewing = phase !== "tweets";
 	const perspective = perspectives[selected];
 	return (
 		<>
-			<span className="window-label">Tangents / {perspective.illustrative ? "Fictional example" : intro && previewing ? "Simulated reactions" : "Recorded simulation"}</span>
+			<span className="window-label">Tangents / {perspective.illustrative ? "Fictional example" : previewing ? "Simulated reactions" : "Recorded simulation"}</span>
 			<div className="story">
-				<div className="post">
-					<small>What-if scenario</small>
-					<p>What if GTA VI got delayed again?</p>
-					<div className="choices" role="group" aria-label="Choose a simulated perspective">
-						{perspectives.map((item, index) => (
-							<button
-								key={item.label}
-								type="button"
-								aria-pressed={selected === index}
-								onClick={() => setChoice(index)}
-							>
-								{item.label}
-							</button>
-						))}
-					</div>
-				</div>
-				<div className="tweet-stack" data-intro={intro} aria-live="polite"
-					style={{ "--tweet-reveal": tweetRevealMs + "ms" } as CSSProperties}
-					onAnimationEnd={event => {
-						if (event.animationName === "draw-card" && event.target instanceof HTMLElement && event.target.matches(".tweet")) {
-							setPreviewing(false);
-						}
-					}}>
-					{intro && previewing && <ReactionIntro />}
-					{perspectives.map((post, index) => (
-						<article className="origin tweet" key={post.author} data-static={post.label === "Public figure"} aria-hidden={selected !== index}>
-							<img className="avatar" src={import.meta.env.BASE_URL + "tangents/" + post.image} alt="" />
-							<div>
-								<strong>{post.name}</strong>
-								<small className="handle">@{post.author}</small>
-								<p>{post.text}</p>
-								<TweetStats post={post} countUp={intro && index === 0} />
+				<div className="story-stage" data-phase={phase}>
+					{active && <ReactionNetwork />}
+					{active && phase !== "network" && <ReactionFeed />}
+					<div className="story-reader" inert={previewing}>
+						<div className="post">
+							<small>What-if scenario</small>
+							<p>What if GTA VI got delayed again?</p>
+							<div className="choices" role="group" aria-label="Choose a simulated perspective">
+								{perspectives.map((item, index) => (
+									<button
+										key={item.label}
+										type="button"
+										aria-pressed={selected === index}
+										onClick={() => setChoice(index)}
+									>
+										{item.label}
+									</button>
+								))}
 							</div>
-						</article>
-					))}
+						</div>
+						<div className="tweet-stack" aria-live="polite">
+							{perspectives.map((post, index) => (
+								<article className="origin tweet" key={post.author} data-static={post.label === "Public figure"} aria-hidden={selected !== index}>
+									<img className="avatar" src={import.meta.env.BASE_URL + "tangents/" + post.image} alt="" />
+									<div>
+										<strong>{post.name}</strong>
+										<small className="handle">@{post.author}</small>
+										<p>{post.text}</p>
+										<TweetStats post={post} countUp={active && !previewing && choice === null && index === 0} />
+									</div>
+								</article>
+							))}
+						</div>
+					</div>
 				</div>
 			</div>
 		</>
