@@ -17,27 +17,46 @@ function Branches({ count, converge = false }: { count: number; converge?: boole
 	);
 }
 
+function ThemePreview() {
+	return (
+		<div className="theme-preview" role="img" aria-label="Dashboard preview with the new dark mode toggle enabled">
+			<div className="preview-heading">
+				Dashboard
+				<span className="theme-switch"><span /></span>
+			</div>
+			<svg viewBox="0 0 300 36" aria-hidden="true">
+				<path d="M0 30L16 21 29 24 48 10 68 19 82 15 96 18 119 6 133 10 148 3V36H0Z" fill="currentColor" opacity=".16" />
+				<path d="M0 30L16 21 29 24 48 10 68 19 82 15 96 18 119 6 133 10 148 3" fill="none" stroke="currentColor" strokeWidth="2" />
+				{[12, 21, 15, 25, 20, 30, 23, 34].map((height, i) => (
+					<rect key={i} x={172 + i * 16.5} y={36 - height} width="11" height={height} rx="2" fill="currentColor" />
+				))}
+			</svg>
+		</div>
+	);
+}
+
 export function ForgeFlow() {
 	return (
 		<figure className="visual flow" aria-label="How Forge coordinates agents">
 			<figcaption>Your request to the AI agents</figcaption>
 			<q>Add a dark mode toggle.</q>
 			<Branches count={3} />
-			<div className="agents">
+			<div className="agents planning">
 				<span>Product Lead Agent<small>Requirements</small></span>
 				<span>Tech Lead Agent<small>Architecture</small></span>
 				<span>Designer Agent<small>Mockup</small></span>
 			</div>
 			<Branches count={3} converge />
-			<div className="milestone">You approve the plan</div>
+			<div className="milestone">You approved the plan</div>
 			<Branches count={2} />
-			<div className="agents">
+			<div className="agents development">
 				<span>Developer Agent<small>Theme controls</small></span>
 				<span>Developer Agent<small>Saved preference</small></span>
 			</div>
 			<Branches count={2} converge />
-			<div className="review-line">Reviewer &amp; Critic agents <span>Check the changes</span></div>
-			<div className="signoff">You sign off on the merge</div>
+			<ThemePreview />
+			<div className="review-line">✓ Reviewer and Critic agents approved</div>
+			<div className="signoff">Ready for your sign-off</div>
 		</figure>
 	);
 }
