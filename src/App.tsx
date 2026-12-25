@@ -1,5 +1,5 @@
 import { ForgeFlow, AccuracyChart } from "./components/ProjectDemos";
-import { useEffect, useState } from "react";
+import { type CSSProperties, useEffect, useState } from "react";
 import { OrganizationLogo } from "./components/OrganizationLogo";
 import { ResumeIndex } from "./components/ResumeIndex";
 
@@ -33,6 +33,7 @@ const perspectives = [
 	},
 	{
 		label: "Public figure",
+		reaction: "Will we get to Mars first?",
 		author: "elonmusk",
 		name: "Elon Musk",
 		image: "elonmusk.jpg",
@@ -44,6 +45,7 @@ const perspectives = [
 	},
 	{
 		label: "Press",
+		reaction: "GTA VI delay sparks consumer rights debate.",
 		author: "CNN",
 		name: "CNN",
 		image: "CNN.jpg",
@@ -54,6 +56,7 @@ const perspectives = [
 	},
 	{
 		label: "Player",
+		reaction: "see you all at the next delay",
 		author: "college_zoe",
 		name: "zoe",
 		image: "college_zoe.jpg",
@@ -110,6 +113,29 @@ function ReactionNetwork() {
 	);
 }
 
+const tweetRevealMs = 4450;
+
+function ReactionFeed() {
+	return (
+		<div className="reaction-feed" aria-hidden="true">
+			{perspectives.slice(1).map(({ label, reaction, image }, index) => (
+				<div key={label} className="reaction-preview" style={{ animationDelay: 1.5 + index * .6 + "s" }}>
+					{label === "Public figure" ? (
+						<svg viewBox="0 0 42 42" className="avatar">
+							<circle cx="21" cy="21" r="21" fill="#263fcb" />
+							<circle cx="21" cy="15" r="7" fill="white" />
+							<circle cx="21" cy="39" r="14" fill="white" />
+						</svg>
+					) : (
+						<img className="avatar" src={import.meta.env.BASE_URL + "tangents/" + image} alt="" />
+					)}
+					<div><strong>{label}</strong>{reaction}</div>
+				</div>
+			))}
+		</div>
+	);
+}
+
 function TweetStats({ post, countUp }: { post: typeof perspectives[number]; countUp: boolean }) {
 	const [progress, setProgress] = useState(0);
 	useEffect(() => {
@@ -118,11 +144,11 @@ function TweetStats({ post, countUp }: { post: typeof perspectives[number]; coun
 			setProgress(1);
 			return;
 		}
-		const delay = 2350;
+		const delay = tweetRevealMs + 250;
 		const start = performance.now() + delay;
 		let frame = 0;
 		function tick(now: number) {
-			const t = Math.min(1, Math.max(0, (now - start) / 1150));
+			const t = Math.min(1, Math.max(0, (now - start) / 750));
 			setProgress(1 - (1 - t) ** 3);
 			if (t < 1) frame = requestAnimationFrame(tick);
 		}
@@ -145,12 +171,13 @@ function TweetStats({ post, countUp }: { post: typeof perspectives[number]; coun
 
 function StoryWindow({ active }: { active: boolean }) {
 	const [choice, setChoice] = useState<number | null>(null);
+	const [previewing, setPreviewing] = useState(() => window.matchMedia("(prefers-reduced-motion: no-preference)").matches);
 	const selected = choice ?? 0;
 	const intro = active && choice === null;
 	const perspective = perspectives[selected];
 	return (
 		<>
-			<span className="window-label">Tangents / {perspective.illustrative ? "Fictional example" : "Recorded simulation"}</span>
+			<span className="window-label">Tangents / {perspective.illustrative ? "Fictional example" : intro && previewing ? "Simulated reactions" : "Recorded simulation"}</span>
 			<div className="story">
 				<div className="post">
 					<small>What-if scenario</small>
@@ -168,8 +195,14 @@ function StoryWindow({ active }: { active: boolean }) {
 						))}
 					</div>
 				</div>
-				<div className="tweet-stack" data-intro={intro} aria-live="polite">
-					{intro && <ReactionNetwork />}
+				<div className="tweet-stack" data-intro={intro} aria-live="polite"
+					style={{ "--tweet-reveal": tweetRevealMs + "ms" } as CSSProperties}
+					onAnimationEnd={event => {
+						if (event.animationName === "draw-card" && event.target instanceof HTMLElement && event.target.matches(".tweet")) {
+							setPreviewing(false);
+						}
+					}}>
+					{intro && <><ReactionNetwork /><ReactionFeed /></>}
 					{perspectives.map((post, index) => (
 						<article className="origin tweet" key={post.author} data-static={post.label === "Public figure"} aria-hidden={selected !== index}>
 							<img className="avatar" src={import.meta.env.BASE_URL + "tangents/" + post.image} alt="" />

@@ -310,7 +310,7 @@ small.org-line .org-logo:not(.org-logo-spiralyze) { filter: grayscale(1); }
 
 /* Tangents keeps the full tweet footprint while the network spreads. */
 .tweet-stack { position: relative; isolation: isolate; }
-.reaction-network, .rolling-count { display: none; }
+.reaction-network, .reaction-feed, .rolling-count { display: none; }
 .tweet-stack .tweet {
   box-shadow: 0 7px 0 -3px #d4ddff, 0 14px 0 -6px #94a7ef, 0 12px 22px #09134d44;
 }
@@ -324,8 +324,30 @@ small.org-line .org-logo:not(.org-logo-spiralyze) { filter: grayscale(1); }
     border-radius: 12px;
     overflow: hidden;
     pointer-events: none;
-    animation: fold-network .45s 1.75s forwards;
+    animation: fold-network .32s 1.35s forwards;
   }
+  .reaction-feed {
+    display: grid;
+    position: absolute;
+    inset: 12px 0 0;
+    grid-template-rows: repeat(3, 1fr);
+    gap: 5px;
+    pointer-events: none;
+    animation: fold-network .3s calc(var(--tweet-reveal) - .2s) forwards;
+  }
+  .reaction-preview {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: white;
+    color: #191918;
+    font: .9rem/1.2 Arial, sans-serif;
+    border-radius: 10px;
+    padding: 4px 12px;
+    animation: draw-card .32s ease-out backwards;
+  }
+  .reaction-preview strong { display: block; color: #17258a; margin-bottom: 2px; font-size: .82rem; }
+  .reaction-preview .avatar { width: 32px; height: 32px; flex: none; }
   .reaction-network svg { position: absolute; width: 100%; height: 100%; }
   .reaction-network text { font: 600 14px Arial, sans-serif; fill: #17258a; }
   .ripple {
@@ -342,10 +364,10 @@ small.org-line .org-logo:not(.org-logo-spiralyze) { filter: grayscale(1); }
     stroke-dasharray: 1;
     animation: connect .55s .32s backwards;
   }
-  .reaction-fold { animation: gather .4s 1.75s forwards; }
+  .reaction-fold { animation: gather .32s 1.35s forwards; }
   .reaction-node { animation: arrive .36s cubic-bezier(.2,.9,.35,1.35) backwards; }
   .tweet[aria-hidden=false][data-static=false] { animation: draw-card .32s ease-out backwards; }
-  .tweet-stack[data-intro=true] .tweet[aria-hidden=false] { animation: draw-card .48s 1.95s backwards; }
+  .tweet-stack[data-intro=true] .tweet[aria-hidden=false] { animation: draw-card .38s var(--tweet-reveal) backwards; }
   .tweet-stats b { display: inline-grid; font-variant-numeric: tabular-nums; }
   .rolling-count, .final-count { grid-area: 1 / 1; }
   .rolling-count { display: block; }
