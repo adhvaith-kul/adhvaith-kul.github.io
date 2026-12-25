@@ -42,14 +42,41 @@ export function ForgeFlow() {
 	);
 }
 
-function AccuracyGrid({ label, value }: { label: string; value: number }) {
+function PageVariant({ variant }: { variant: "A" | "B" }) {
+	const centered = variant === "B";
+	return (
+		<div className="variant">
+			<span>Variant {variant}</span>
+			<svg className="mini-page" viewBox="0 0 240 138" aria-hidden="true">
+				<path fill="#eff1f7" d="M0 0h240v16H0z" />
+				{[9, 16, 23].map(x => <circle key={x} cx={x} cy="8" r="2" fill="#aab1c8" />)}
+				<rect x="54" y="5" width="132" height="6" rx="3" fill="white" />
+				<path fill="currentColor" d="M12 34l6-10 6 10zm9 0 5-8 5 8z" />
+				<path stroke="#b1b8cc" strokeWidth="3" strokeLinecap="round" d="M157 29h17m9 0h17m9 0h17" />
+				<svg x={centered ? 0 : 126} y={centered ? 98 : 44} width={centered ? 240 : 102} height={centered ? 40 : 82}>
+					<rect width="100%" height="100%" fill="#e3e9ff" />
+					<circle cx="71%" cy="29%" r="9" fill="#ffbd67" />
+					<path fill="#9baef5" d={centered ? "M0 30L54 6l60 26 26-12 48 17 52-24v27H0Z" : "M0 49l35-32 67 58v7H0Z"} />
+					<path fill="#526de0" d={centered ? "M0 15l81 23 67-30 92 26v6H0Z" : "M0 78l70-44 32 22v26H0Z"} />
+					<path fill="#1c328d" d={centered ? "M0 39l94-17 45 15 101-21v24H0Z" : "M0 42l102 34v6H0Z"} />
+				</svg>
+				<g transform={centered ? "translate(120 49)" : "translate(58 58)"}>
+					<path className="mini-heading" stroke="#20294a" strokeWidth="7" d="M-46 0h92" />
+					<path stroke="#c1c7d7" strokeWidth="4" d={centered ? "M-35 13h70" : "M-46 14h81m-81 9h64"} />
+					<rect className="mini-cta" x={centered ? -26 : -46} y={centered ? 24 : 38} width="52" height="15" rx="7.5" fill="currentColor" />
+					<path stroke="white" strokeWidth="2" d={centered ? "M-12 31.5h24" : "M-32 45.5h24"} />
+				</g>
+			</svg>
+		</div>
+	);
+}
+
+function AccuracyBar({ label, value }: { label: string; value: number }) {
 	return (
 		<div className="accuracy-series">
 			<span>{label}</span>
+			<div className="accuracy-track" aria-hidden="true"><div style={{ width: value + "%" }} /></div>
 			<strong>{value}%</strong>
-			<div className="dot-grid" aria-hidden="true">
-				{Array.from({ length: 100 }, (_, i) => <i key={i} className={i < value ? "filled" : ""} />)}
-			</div>
 		</div>
 	);
 }
@@ -57,12 +84,18 @@ function AccuracyGrid({ label, value }: { label: string; value: number }) {
 export function AccuracyChart() {
 	return (
 		<figure className="visual accuracy">
-			<figcaption>A/B test prediction accuracy</figcaption>
-			<div className="accuracy-pair">
-				<AccuracyGrid label="Human benchmark" value={46} />
-				<AccuracyGrid label="Spiralyze model" value={65} />
+			<figcaption>A/B test simulation</figcaption>
+			<div className="prediction-question">Which page will convert better?</div>
+			<div className="variants">
+				<PageVariant variant="A" />
+				<PageVariant variant="B" />
 			</div>
-			<p>The model led by <strong>19 percentage points</strong>.</p>
+			<div className="prediction">Predicted winner · Variant B</div>
+			<div className="accuracy-results">
+				<div>Prediction accuracy across tests</div>
+				<AccuracyBar label="Human" value={46} />
+				<AccuracyBar label="Spiralyze model" value={65} />
+			</div>
 		</figure>
 	);
 }

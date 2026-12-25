@@ -127,13 +127,54 @@ small.org-line .org-logo:not(.org-logo-spiralyze) { filter: grayscale(1); }
 .review-line { border-block:1px solid #c5cbe1; padding:11px 0; font-weight:550; }
 .review-line span { font-weight:400; color:#53534c; margin-left:12px; }
 .signoff { margin-top:14px; }
-.accuracy-pair { display:flex; justify-content:space-evenly; gap:20px; margin:24px auto; }
-.accuracy-series { width: min(42%,180px); color:#56564f; }
-.accuracy-series:last-child { color:var(--blue); }
-.accuracy-series strong { display:block; font: 400 3.8rem/1.2 "Instrument Serif", Georgia, serif; }
-.dot-grid { display:grid; grid-template-columns:repeat(10,1fr); gap:4px; margin-top:12px; }
-.dot-grid i { aspect-ratio:1; border-radius:50%; background:#dfdfd9; }
-.dot-grid .filled { background:currentColor; }
+.prediction-question { font: 1.65rem/1.2 Georgia, serif; letter-spacing: -.04em; }
+.variants { display: flex; justify-content: center; gap: 5%; margin: 12px auto; }
+.variant { width: min(46%, 222px); font-size: .875rem; }
+.mini-page {
+  display: block;
+  width: 100%;
+  margin-top: 7px;
+  background: white;
+  color: var(--blue);
+  border-radius: 5px;
+  box-shadow: 0 0 0 1px #c5cbe1;
+}
+.variant:last-child .mini-page { box-shadow: 0 0 0 2px var(--blue); }
+.prediction { color: var(--blue); font-weight: 600; }
+.accuracy-results {
+  margin-top: 16px;
+  border-top: 1px solid #c5cbe1;
+  padding-top: 14px;
+  font: .8rem/1.4 var(--mono);
+}
+.accuracy-series {
+  display: grid;
+  grid-template-columns: 7.5em 1fr 3em;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  font: .95rem/1.25 Arial, sans-serif;
+  text-align: left;
+  color: #56564f;
+}
+.accuracy-series:last-child { color: var(--blue); }
+.accuracy-series strong { text-align: right; font-size: 1.2em; }
+.accuracy-track { background: #e5e5df; border-radius: 10px; }
+.accuracy-track div { height: 10px; background: currentColor; border-radius: inherit; transform-origin: left; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .project-visual[aria-hidden=false] .mini-heading { animation: compare-title .65s ease; }
+  .project-visual[aria-hidden=false] .mini-cta { animation: compare-button .65s .35s ease; }
+  .project-visual[aria-hidden=false] .variant:last-child .mini-page { animation: pick-page .45s 1s backwards; }
+  .project-visual[aria-hidden=false] .prediction { animation: reveal-result .45s 1.3s backwards; }
+  .project-visual[aria-hidden=false] .accuracy-results { animation: reveal-result .45s 2s backwards; }
+  .project-visual[aria-hidden=false] .accuracy-track div { animation: grow-bar 1s 2.25s backwards; }
+  @keyframes compare-title { 50% { stroke: var(--blue); stroke-width: 10; } }
+  @keyframes compare-button { 50% { stroke: #abbaff; stroke-width: 5; } }
+  @keyframes pick-page { from { box-shadow: 0 0 0 1px #c5cbe1; } }
+  @keyframes reveal-result { from { opacity: 0; transform: translateY(5px); } }
+  @keyframes grow-bar { from { transform: scaleX(0); } }
+}
 @media(max-width:740px){
   .switcher button { padding:9px 10px; text-wrap:balance; }
   .window { padding:15px 10px 22px; }
@@ -144,7 +185,8 @@ small.org-line .org-logo:not(.org-logo-spiralyze) { filter: grayscale(1); }
   .agents small { font-size:.77rem; overflow-wrap:anywhere; }
   .review-line { font-size:.9rem; }
   .review-line span { display:block; margin:3px 0 0; }
-  .accuracy-series > span { display:block; min-height:2.5em; font-size:.9rem; }
+  .prediction-question { font-size: clamp(1.13rem, 5.6vw, 1.5rem); }
+  .accuracy-series { font-size: .85rem; }
 }
 
 /* Use the available screen height for spacing, keeping text at reading size. */
@@ -154,8 +196,7 @@ small.org-line .org-logo:not(.org-logo-spiralyze) { filter: grayscale(1); }
   .visual { padding-block: 14px; }
   .branches { height: 19px; }
   .agents > span { padding-block: 6px; }
-  .accuracy-pair { margin-block: 14px; }
-  .accuracy-series { max-width: 155px; }
+  .variant { max-width: 180px; }
   .story .post { padding-block: 12px; }
   .choices { margin-top: 10px; }
   .tweet { margin-top: 16px; padding-block: 12px; }
