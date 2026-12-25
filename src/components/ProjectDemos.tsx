@@ -84,7 +84,7 @@ function AccuracyBar({ label, value }: { label: string; value: number }) {
 export function AccuracyChart() {
 	return (
 		<figure className="visual accuracy">
-			<figcaption>A/B test simulation</figcaption>
+			<figcaption>A/B test prediction</figcaption>
 			<div className="prediction-question">Which page will convert better?</div>
 			<div className="variants">
 				<PageVariant variant="A" />
