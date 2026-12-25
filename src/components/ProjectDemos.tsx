@@ -20,23 +20,23 @@ function Branches({ count, converge = false }: { count: number; converge?: boole
 export function ForgeFlow() {
 	return (
 		<figure className="visual flow" aria-label="How Forge coordinates agents">
-			<figcaption>Feature request</figcaption>
+			<figcaption>Your request to the AI agents</figcaption>
 			<q>Add a dark mode toggle.</q>
 			<Branches count={3} />
 			<div className="agents">
-				<span>Product Lead<small>Requirements</small></span>
-				<span>Tech Lead<small>Architecture</small></span>
-				<span>Designer<small>Mockup</small></span>
+				<span>Product Lead Agent<small>Requirements</small></span>
+				<span>Tech Lead Agent<small>Architecture</small></span>
+				<span>Designer Agent<small>Mockup</small></span>
 			</div>
 			<Branches count={3} converge />
 			<div className="milestone">You approve the plan</div>
 			<Branches count={2} />
 			<div className="agents">
-				<span>Developer<small>Theme controls</small></span>
-				<span>Developer<small>Saved preference</small></span>
+				<span>Developer Agent<small>Theme controls</small></span>
+				<span>Developer Agent<small>Saved preference</small></span>
 			</div>
 			<Branches count={2} converge />
-			<div className="review-line">Reviewer &amp; Critic <span>Check the changes</span></div>
+			<div className="review-line">Reviewer &amp; Critic agents <span>Check the changes</span></div>
 			<div className="signoff">You sign off on the merge</div>
 		</figure>
 	);
