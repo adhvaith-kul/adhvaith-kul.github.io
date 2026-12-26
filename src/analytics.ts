@@ -1,66 +1,65 @@
-const id = import.meta.env.VITE_GA_MEASUREMENT_ID?.trim()
-export const analyticsConfigured = import.meta.env.PROD && /^G-[A-Z0-9]+$/.test(id ?? '')
-const key = 'portfolio-analytics'
-let enabled = false
+const endpoint = 'https://adhvaith-kul.goatcounter.com/count'
+const preferenceKey = 'portfolio-analytics'
+export const analyticsConfigured = import.meta.env.PROD && location.hostname === 'adhvaith-kul.github.io'
+export const privacySignal = (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl
+  || navigator.doNotTrack === '1'
 
-declare global {
-  interface Window {
-    dataLayer?: unknown[]
-  }
+function declined() {
+  try { return localStorage.getItem(preferenceKey) === 'no' } catch { return false }
 }
 
-function gtag(..._args: unknown[]) {
-  // Google's command queue expects an arguments object.
-  ;(window.dataLayer ??= []).push(arguments)
+let optedOut = declined()
+export function analyticsEnabled() {
+  return analyticsConfigured && !optedOut && !privacySignal
 }
 
-export function preference() {
-  try { return localStorage.getItem(key) } catch { return null }
+export function setOptOut(value: boolean) {
+  optedOut = value
+  try {
+    if (value) localStorage.setItem(preferenceKey, 'no')
+    else localStorage.removeItem(preferenceKey)
+    return true
+  } catch { return false }
 }
 
-export function setPreference(allow: boolean) {
-  try { localStorage.setItem(key, allow ? 'yes' : 'no') } catch { /* session only */ }
-  if (allow) startAnalytics()
-  else if (enabled) {
-    enabled = false
-    Object.assign(window, { ['ga-disable-' + id]: true })
-    for (const entry of document.cookie.split(';')) {
-      const name = entry.trim().split('=')[0]
-      if (/^_ga(?:_|$)/.test(name)) document.cookie = name + '=; Max-Age=0; Path=/'
-    }
-    location.reload()
-  }
-}
-
-function startAnalytics() {
-  if (!analyticsConfigured || enabled) return
-  enabled = true
-  const page = new URL(location.pathname, location.origin)
+function campaignQuery() {
   const query = new URLSearchParams(location.search)
+  const campaign = new URLSearchParams()
   for (const field of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term']) {
     const value = query.get(field)
-    if (value && /^[a-z0-9 _-]{1,80}$/i.test(value)) page.searchParams.set(field, value)
+    if (value && /^[a-z0-9 _-]{1,80}$/i.test(value)) campaign.set(field, value)
   }
-  gtag('consent', 'default', {
-    analytics_storage: 'granted', ad_storage: 'denied',
-    ad_user_data: 'denied', ad_personalization: 'denied',
-  })
-  gtag('js', new Date())
-  gtag('config', id, {
-    page_location: page.href,
-    page_referrer: document.referrer ? new URL(document.referrer).origin : '',
-    allow_google_signals: false,
-    allow_ad_personalization_signals: false,
-    cookie_domain: 'none',
-  })
-  const script = document.createElement('script')
-  script.async = true
-  script.src = 'https://www.googletagmanager.com/gtag/js?id=' + id
-  document.head.appendChild(script)
+  return campaign.size ? '?' + campaign : ''
 }
 
-if (analyticsConfigured && preference() === 'yes') startAnalytics()
+// GoatCounter's browser endpoint: https://www.goatcounter.com/help/pixel
+function count(event?: string) {
+  if (!analyticsEnabled() || window.top !== window) return
+  const params = new URLSearchParams({
+    p: event ?? '/',
+    t: event?.replaceAll('_', ' ') ?? document.title,
+    e: event ? '1' : '0',
+    s: String(screen.width),
+    rnd: Math.random().toString(36).slice(2, 9),
+  })
+  if (navigator.webdriver) params.set('b', '153')
+  if (/^https?:\/\//.test(document.referrer)) params.set('r', new URL(document.referrer).origin)
+  const campaign = campaignQuery()
+  if (campaign) params.set('q', campaign)
+  void fetch(endpoint + '?' + params, {
+    mode: 'no-cors', credentials: 'omit', referrerPolicy: 'origin', keepalive: true,
+  }).catch(() => { /* A blocked counter must not interrupt navigation. */ })
+}
+
+if (analyticsConfigured) {
+  // Clear the previous host-only GA cookies, retaining any explicit opt-out.
+  for (const entry of document.cookie.split(';')) {
+    const name = entry.trim().split('=')[0]
+    if (name === '_ga' || name === '_ga_ZREE723T37') document.cookie = name + '=; Max-Age=0; Path=/'
+  }
+  count()
+}
 
 export function track(event: string) {
-  if (enabled) gtag('event', event)
+  count(event)
 }
