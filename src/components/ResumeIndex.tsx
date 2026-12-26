@@ -1,3 +1,4 @@
+import { track } from "../analytics"
 import { OrganizationLogo } from './OrganizationLogo'
 
 const roles = [
@@ -52,13 +53,13 @@ const skills = [
 export function ResumeIndex() {
   return <section id="experience" className="project archive">
     <div><small>Résumé</small><h2>Experience<br/><em>& background.</em></h2>
-      <div className="downloads"><a href={import.meta.env.BASE_URL + 'swe-resume.pdf'} target="_blank" rel="noopener noreferrer">Résumé (PDF)</a></div>
+      <div className="downloads"><a onClick={() => track("resume_pdf_click")} href={import.meta.env.BASE_URL + 'swe-resume.pdf'} target="_blank" rel="noopener noreferrer">Résumé (PDF)</a></div>
     </div>
     <div className="entries">
-      <details className="work-history"><summary>Work experience</summary>{roles.map(role => <article key={role.title}><h3>{role.title}</h3><small className="org-line"><OrganizationLogo organization={role.logo} />{role.place}</small><dl>{role.items.map(([name, detail]) => <div key={name}><dt>{name}</dt><dd>{detail}</dd></div>)}</dl></article>)}</details>
-      <details><summary>More projects</summary>{projects.map(([name, date, detail]) => <article key={name}><h3>{name}</h3>{date && <small>{date}</small>}{detail && <p>{detail}</p>}</article>)}</details>
-      <details><summary>Education</summary><article><h3 className="org-line"><OrganizationLogo organization="nyu" />NYU Courant</h3><small>Sep 2026 – May 2028 (expected)</small><p>M.S. in Computer Science</p></article><article><h3 className="org-line"><OrganizationLogo organization="bits" />BITS Pilani, Hyderabad Campus</h3><small>Aug 2019 – May 2023</small><p>B.E. in Mechanical Engineering, minor in Robotics. CGPA 8.62/10.</p></article></details>
-      <details><summary>Technical skills</summary><dl>{skills.map(([name, list]) => <div key={name}><dt>{name}</dt><dd>{list}</dd></div>)}</dl></details>
+      <details className="work-history" onToggle={e => { if (e.currentTarget.open) track("expand_work_history"); }}><summary>Work experience</summary>{roles.map(role => <article key={role.title}><h3>{role.title}</h3><small className="org-line"><OrganizationLogo organization={role.logo} />{role.place}</small><dl>{role.items.map(([name, detail]) => <div key={name}><dt>{name}</dt><dd>{detail}</dd></div>)}</dl></article>)}</details>
+      <details onToggle={e => { if (e.currentTarget.open) track("expand_more_projects"); }}><summary>More projects</summary>{projects.map(([name, date, detail]) => <article key={name}><h3>{name}</h3>{date && <small>{date}</small>}{detail && <p>{detail}</p>}</article>)}</details>
+      <details onToggle={e => { if (e.currentTarget.open) track("expand_education"); }}><summary>Education</summary><article><h3 className="org-line"><OrganizationLogo organization="nyu" />NYU Courant</h3><small>Sep 2026 – May 2028 (expected)</small><p>M.S. in Computer Science</p></article><article><h3 className="org-line"><OrganizationLogo organization="bits" />BITS Pilani, Hyderabad Campus</h3><small>Aug 2019 – May 2023</small><p>B.E. in Mechanical Engineering, minor in Robotics. CGPA 8.62/10.</p></article></details>
+      <details onToggle={e => { if (e.currentTarget.open) track("expand_skills"); }}><summary>Technical skills</summary><dl>{skills.map(([name, list]) => <div key={name}><dt>{name}</dt><dd>{list}</dd></div>)}</dl></details>
     </div>
   </section>
 }

@@ -1,3 +1,5 @@
+import { track } from "./analytics";
+import { AnalyticsChoice } from "./components/AnalyticsChoice";
 import { ForgeFlow, AccuracyChart } from "./components/ProjectDemos";
 import { useEffect, useState } from "react";
 import { OrganizationLogo } from "./components/OrganizationLogo";
@@ -186,7 +188,10 @@ function StoryWindow({ active }: { active: boolean }) {
 										key={item.label}
 										type="button"
 										aria-pressed={selected === index}
-										onClick={() => setChoice(index)}
+										onClick={() => {
+											if (selected !== index) track("perspective_" + item.label.toLowerCase().replace(" ", "_"));
+											setChoice(index);
+										}}
 									>
 										{item.label}
 									</button>
@@ -214,9 +219,9 @@ function StoryWindow({ active }: { active: boolean }) {
 }
 
 const projects = [
-	{ name: "Tangents", Visual: StoryWindow },
-	{ name: "Forge", Visual: ForgeFlow },
-	{ name: "A/B test prediction system", shortName: "A/B prediction", Visual: AccuracyChart },
+	{ event: "select_tangents", name: "Tangents", Visual: StoryWindow },
+	{ event: "select_forge", name: "Forge", Visual: ForgeFlow },
+	{ event: "select_ab_prediction", name: "A/B test prediction system", shortName: "A/B prediction", Visual: AccuracyChart },
 ];
 
 function Showcase() {
@@ -225,8 +230,11 @@ function Showcase() {
 		<div className="window">
 			<SignalField />
 			<div className="switcher" role="group" aria-label="Featured project">
-				{projects.map(({ name: project, shortName }) => (
-					<button key={project} aria-pressed={active === project} onClick={() => setActive(project)}>
+				{projects.map(({ name: project, shortName, event }) => (
+					<button key={project} aria-pressed={active === project} onClick={() => {
+						if (active !== project) track(event);
+						setActive(project);
+					}}>
 						{shortName ? (
 							<>
 								<span className="full-name">{project}</span>
@@ -286,17 +294,17 @@ export default function App() {
 								We built a social network with 150+ AI personas, from celebrities, streamers, and news outlets to everyday users. Drop a
 								headline into the feed and follow the story through news reports, hot takes, and reply threads.
 							</p>
-							<details>
+							<details onToggle={e => { if (e.currentTarget.open) track("expand_tangents"); }}>
 								<summary>Explore Tangents</summary>
 								<p>
 									We built a two-tier engine for the simulation. A Director shapes stories over several days while Crowd agents write replies
 									and memes. The story map keeps those branches connected to their origins.
 								</p>
-								<a href="https://devpost.com/software/tangents-6xezla" target="_blank" rel="noopener noreferrer">
+								<a onClick={() => track("devpost_click")} href="https://devpost.com/software/tangents-6xezla" target="_blank" rel="noopener noreferrer">
 									View project on Devpost
 								</a>{" "}
 								·{" "}
-								<a href="https://github.com/adhvaith-kul/tangents" target="_blank" rel="noopener noreferrer">
+								<a onClick={() => track("tangents_source_click")} href="https://github.com/adhvaith-kul/tangents" target="_blank" rel="noopener noreferrer">
 									Source code
 								</a>
 							</details>
@@ -315,14 +323,14 @@ export default function App() {
 								check their work before you sign off on the merge.
 							</p>
 							<p>Choose a different model for each agent through LLM provider APIs or coding CLIs.</p>
-							<details>
+							<details onToggle={e => { if (e.currentTarget.open) track("expand_forge"); }}>
 								<summary>How Forge manages context and tools</summary>
 								<p>
 									Forge saves approved decisions in a shared Blueprint. Each new session starts with a brief you can inspect, including
 									pinned requirements and references to relevant logs. Agents can search those logs for specific lines, edit code in
 									isolated Git worktrees, and run tests using the tools available to their role.
 								</p>
-								<a href="https://github.com/adhvaith-kul/forge" target="_blank" rel="noopener noreferrer">Source code</a>
+								<a onClick={() => track("forge_source_click")} href="https://github.com/adhvaith-kul/forge" target="_blank" rel="noopener noreferrer">Source code</a>
 							</details>
 						</div>
 					</div>
@@ -354,7 +362,7 @@ export default function App() {
 									</div>
 								))}
 							</figure>
-							<details>
+							<details onToggle={e => { if (e.currentTarget.open) track("expand_ab_prediction"); }}>
 								<summary>Read the research brief</summary>
 								<p>
 									A Vision Transformer encodes each screenshot. Text extracted with OCR and structured page metadata supply additional
@@ -380,17 +388,18 @@ export default function App() {
 							I’m pursuing an M.S. in Computer Science at NYU Courant. At Spiralyze, I built prediction models, search tools, and AI enabled
 							tools and automation for teams running experiments.
 						</p>
-						<a href="mailto:ak12733@nyu.edu">ak12733@nyu.edu</a>
+						<a onClick={() => track("email_click")} href="mailto:ak12733@nyu.edu">ak12733@nyu.edu</a>
 					</div>
 				</section>
 			</main>
 			<footer>
 				<span>Adhvaith Kuldeep</span>
+				<AnalyticsChoice />
 				<nav aria-label="Profile links">
-					<a href="https://github.com/adhvaith-kul" target="_blank" rel="noopener noreferrer">
+					<a onClick={() => track("github_click")} href="https://github.com/adhvaith-kul" target="_blank" rel="noopener noreferrer">
 						GitHub
 					</a>
-					<a href="https://www.linkedin.com/in/adhvaith-kuldeep" target="_blank" rel="noopener noreferrer">
+					<a onClick={() => track("linkedin_click")} href="https://www.linkedin.com/in/adhvaith-kuldeep" target="_blank" rel="noopener noreferrer">
 						LinkedIn
 					</a>
 				</nav>
